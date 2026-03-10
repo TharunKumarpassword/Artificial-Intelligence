@@ -1,0 +1,36 @@
+import cv2
+import socket
+
+PI_IP = "10.230.168.82"   # your Pi IP
+PORT = 5000
+
+client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+client.connect((PI_IP, PORT))
+
+cap = cv2.VideoCapture(0)
+
+while True:
+    ret, frame = cap.read()
+    if not ret:
+        print("Camera not working")
+        break
+
+    cv2.imshow("Lip Reading", frame)
+
+    key = cv2.waitKey(1) & 0xFF
+
+    if key == ord('h'):
+        client.send("HELLO".encode())
+
+    if key == ord('y'):
+        client.send("YES".encode())
+
+    if key == ord('n'):
+        client.send("NO".encode())
+
+    if key == ord('q'):
+        break
+
+cap.release()
+cv2.destroyAllWindows()
+client.close()

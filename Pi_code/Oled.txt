@@ -1,0 +1,40 @@
+from luma.core.interface.serial import i2c
+from luma.oled.device import sh1106
+from luma.core.render import canvas
+from PIL import ImageFont
+import textwrap
+import time
+
+# I2C setup
+serial = i2c(port=1, address=0x3C)
+device = sh1106(serial, width=128, height=64)
+
+# Load default font
+font = ImageFont.load_default()
+
+print("Type 'exit' to stop.\n")
+
+try:
+    while True:
+        user_text = input("Enter text: ")
+
+        if user_text.lower() == "exit":
+            break
+
+        # Wrap text (adjust width if needed)
+        wrapped_text = textwrap.wrap(user_text, width=20)
+
+        with canvas(device) as draw:
+            y = 0
+            for line in wrapped_text:
+                draw.text((0, y), line, font=font, fill=255)
+                y += 12   # Move to next line (adjust spacing if needed)
+
+        time.sleep(5)
+        device.clear()
+
+except KeyboardInterrupt:
+    pass
+
+device.clear()
+print("Program stopped.")

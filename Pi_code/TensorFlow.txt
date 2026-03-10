@@ -1,0 +1,32 @@
+from luma.core.interface.serial import i2c
+from luma.oled.device import sh1106
+from luma.core.render import canvas
+import socket
+
+# Setup OLED
+serial = i2c(port=1, address=0x3C)
+device = sh1106(serial)
+
+# Setup socket server
+HOST = "0.0.0.0"
+PORT = 5000
+
+server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+server.bind((HOST, PORT))
+server.listen(1)
+
+print("Waiting for connection...")
+conn, addr = server.accept()
+print("Connected by", addr)
+
+while True:
+    data = conn.recv(1024).decode()
+    if not data:
+        break
+
+    print("Received:", data)
+
+    with canvas(device) as draw:
+        draw.text((10, 20), data, fill="white")
+
+conn.close()
